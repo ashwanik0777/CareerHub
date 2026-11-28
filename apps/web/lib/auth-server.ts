@@ -14,7 +14,7 @@ function getKey(): Uint8Array {
   if (cachedKey) return cachedKey;
   const secret = process.env.JWT_SECRET;
   if (!secret || secret.length < 32) {
-    throw new Error('JWT_SECRET environment variable is required (min 32 chars). Set it in .env (see .env.example).');
+    throw new Error('JWT_SECRET environment variable is required (min 32 chars). Set it in the repo-root .env (see README).');
   }
   cachedKey = new TextEncoder().encode(secret);
   return cachedKey;
@@ -76,10 +76,12 @@ export const getSession = cache(async (): Promise<SessionPayload | null> => {
   // Verify in database that session exists and is active (allows revocation).
   const dbSession = await prisma.session.findUnique({
     where: { token: sessionToken },
-    select: { expiresAt: true },
+    select: { expiresAt: true, user: { select: { suspendedAt: true } } },
   });
 
-  if (!dbSession || dbSession.expiresAt < new Date()) {
+  // Suspension deletes sessions too; checking here closes any race with a
+  // login that was in flight at the moment of suspension.
+  if (!dbSession || dbSession.expiresAt < new Date() || dbSession.user.suspendedAt) {
     return null;
   }
 

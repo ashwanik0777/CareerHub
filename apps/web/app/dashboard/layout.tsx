@@ -1,125 +1,52 @@
 import * as React from 'react';
 import { redirect } from 'next/navigation';
 import { getSession, getCurrentUser } from '@/lib/auth-server';
-import { hasRequiredRole } from '@/lib/auth';
-import { Role } from '@platform/types';
-import { LayoutDashboard, User, FileText, Settings, LogOut, Shield, ShieldCheck } from 'lucide-react';
-import { BRANDING } from '@platform/utils';
+import { isAdminRole } from '@/lib/auth';
+import { BrandLink } from '@/components/brand';
+import { ThemeToggle } from '@/components/theme-toggle';
+import { DashboardNav, DashboardTabBar } from '@/components/dashboard-nav';
+import { AccountMenu } from '@/components/admin/admin-shell';
 
-export default async function DashboardLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const session = await getSession();
-  if (!session) {
-    redirect('/login');
-  }
+  if (!session) redirect('/login');
 
-  const dbUser = await getCurrentUser();
-  const isAdmin = !!dbUser && hasRequiredRole(dbUser.role as Role, Role.ADMIN);
+  const user = await getCurrentUser();
+  if (!user) redirect('/login');
+  // Staff accounts have their own console; the user dashboard is for job seekers.
+  if (isAdminRole(user.role)) redirect('/admin');
 
-  const initial = session.name ? session.name.charAt(0).toUpperCase() : 'U';
+  const actor = { id: user.id, name: user.name, email: user.email, role: user.role };
 
   return (
-    <div className="flex h-screen overflow-hidden bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-50">
-      {/* Sidebar */}
-      <aside className="hidden md:flex flex-col w-64 m-5 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 backdrop-blur-md h-[calc(100vh-2.5rem)] shadow-sm flex-shrink-0">
-        <div className="flex flex-col h-full justify-between p-6">
-          <div className="space-y-6">
-            {/* Logo */}
-            <div className="flex items-center gap-2 font-bold text-lg tracking-tight px-2">
-              <Shield className="h-5 w-5 text-zinc-900 dark:text-white" />
-              <span>{BRANDING.name}</span>
-            </div>
-
-            {/* Navigation */}
-            <nav className="space-y-1">
-              <a
-                href="/dashboard"
-                className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800/80 dark:hover:text-zinc-50 transition-all"
-              >
-                <LayoutDashboard className="h-4 w-4" />
-                <span>Dashboard</span>
-              </a>
-              <a
-                href="/dashboard/profile"
-                className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800/80 dark:hover:text-zinc-50 transition-all"
-              >
-                <User className="h-4 w-4" />
-                <span>My Profile</span>
-              </a>
-              <a
-                href="/dashboard/resumes"
-                className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800/80 dark:hover:text-zinc-50 transition-all"
-              >
-                <FileText className="h-4 w-4" />
-                <span>Resumes</span>
-              </a>
-              <a
-                href="/dashboard/settings"
-                className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800/80 dark:hover:text-zinc-50 transition-all"
-              >
-                <Settings className="h-4 w-4" />
-                <span>Settings</span>
-              </a>
-              {isAdmin && (
-                <a
-                  href="/dashboard/admin"
-                  className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800/80 dark:hover:text-zinc-50 transition-all"
-                >
-                  <ShieldCheck className="h-4 w-4" />
-                  <span>Admin</span>
-                </a>
-              )}
-            </nav>
+    <div className="min-h-screen bg-zinc-100 text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-50 lg:h-screen lg:overflow-hidden">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 px-3 py-2 lg:block">
+        <div className="flex h-full flex-col">
+          <div className="flex h-14 items-center px-2.5">
+            <BrandLink href="/dashboard" />
           </div>
-
-          {/* User Info / Logout */}
-          <div className="border-t border-zinc-100 dark:border-zinc-800/80 pt-4 flex items-center gap-3">
-            <div className="flex items-center justify-center h-9 w-9 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-50 font-bold text-sm border border-zinc-200 dark:border-zinc-700">
-              {initial}
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-xs font-semibold text-zinc-900 dark:text-white truncate leading-tight">{session.name}</p>
-              <p className="text-[10px] text-zinc-500 truncate leading-tight mt-0.5">{session.email}</p>
-            </div>
-            <form action="/api/auth/logout" method="POST" className="flex items-center">
-              <button
-                type="submit"
-                className="p-2 rounded-lg text-zinc-500 hover:text-red-500 hover:bg-zinc-100 dark:hover:bg-zinc-800/80 transition-colors"
-                aria-label="Logout"
-              >
-                <LogOut className="h-4 w-4" />
-              </button>
-            </form>
+          <div className="mt-3 flex-1 overflow-y-auto px-0.5">
+            <DashboardNav />
+          </div>
+          <div className="border-t border-zinc-200/80 pt-2 dark:border-zinc-800">
+            <AccountMenu actor={actor} accountHref="/dashboard/settings" secondLine="email" />
           </div>
         </div>
       </aside>
 
-      {/* Main Content Area */}
-      <div className="flex-1 flex flex-col h-screen overflow-hidden">
-        {/* Mobile Header */}
-        <header className="md:hidden flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-6 py-4 flex-shrink-0">
-          <div className="flex items-center gap-2 font-bold tracking-tight">
-            <Shield className="h-5 w-5" />
-            <span>{BRANDING.name}</span>
-          </div>
-          <div className="flex gap-2">
-            <a href="/dashboard" className="p-1.5 text-zinc-500"><LayoutDashboard className="h-4 w-4" /></a>
-            <a href="/dashboard/profile" className="p-1.5 text-zinc-500"><User className="h-4 w-4" /></a>
-            <a href="/dashboard/resumes" className="p-1.5 text-zinc-500"><FileText className="h-4 w-4" /></a>
-            <a href="/dashboard/settings" className="p-1.5 text-zinc-500"><Settings className="h-4 w-4" /></a>
-            {isAdmin && (
-              <a href="/dashboard/admin" className="p-1.5 text-zinc-500"><ShieldCheck className="h-4 w-4" /></a>
-            )}
-          </div>
-        </header>
-
-        <main className="flex-1 p-2 overflow-y-auto">
-          {children}
-        </main>
+      <div className="lg:h-screen lg:py-2 lg:pl-60 lg:pr-2">
+        <div className="flex min-h-screen flex-col bg-zinc-50 dark:bg-[#0f0f11] lg:h-full lg:min-h-0 lg:overflow-y-auto lg:rounded-xl lg:border lg:border-zinc-200/80 lg:shadow-sm dark:lg:border-zinc-800/80">
+          <header className="sticky top-0 z-20 flex h-14 flex-none items-center justify-between border-b border-zinc-200/70 bg-white/85 px-4 backdrop-blur-xl dark:border-zinc-800 dark:bg-[#0f0f11]/85 lg:hidden">
+            <BrandLink href="/dashboard" />
+            <div className="flex items-center gap-2">
+              <ThemeToggle />
+              <AccountMenu actor={actor} accountHref="/dashboard/settings" secondLine="email" compact />
+            </div>
+          </header>
+          <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-24 sm:px-6 lg:px-8 lg:py-8">{children}</main>
+        </div>
       </div>
+      <DashboardTabBar />
     </div>
   );
 }

@@ -46,8 +46,26 @@ Install all dependencies across the workspace:
 pnpm install
 ```
 
-### 2. Database Setup
-Configure your database credentials as `DATABASE_URL` in `.env` and initialize the schema:
+### 2. Environment & Database Setup
+The whole monorepo uses **one** environment file: `.env` at the repository root (git-ignored).
+The web app, Prisma CLI and all scripts load it from there — do not create `.env`
+files inside `apps/*` or `packages/*`. Variables already set in your shell, CI or Docker
+override the file.
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `DATABASE_URL` | yes | PostgreSQL connection string, e.g. `postgresql://postgres:<password>@localhost:5432/platform_db?schema=public` |
+| `JWT_SECRET` | yes | HS256 signing key for session tokens, **at least 32 characters**. Generate: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` |
+| `POSTGRES_PASSWORD` | for docker-compose | Password of the local Postgres container |
+| `NODE_ENV` | no | `development` locally; Next.js sets it automatically for `dev`/`build`/`start` |
+| `AI_MODEL_DIR` | no | Absolute path to the ONNX model directory (defaults to `packages/ai-model/model/...`) |
+| `APP_URL` | in production | Public origin used in password-reset links, e.g. `https://app.example.com`. Required in production (the request Host header is not trusted); defaults to the request origin in development |
+| `SMTP_HOST` | for email | SMTP server. When unset, no email is sent; in development the password-reset link is printed in the `pnpm dev` terminal instead |
+| `SMTP_PORT` / `SMTP_SECURE` | no | Default `587` with STARTTLS; use `465` (or `SMTP_SECURE=true`) for implicit TLS |
+| `SMTP_USER` / `SMTP_PASS` | for email | SMTP credentials (for Gmail: the address plus an App Password) |
+| `MAIL_FROM` | no | Sender, e.g. `CareerHub <no-reply@example.com>`; defaults to `SMTP_USER` |
+
+Then initialize the schema (these commands read the root `.env`):
 ```bash
 pnpm --filter @platform/db db:generate
 pnpm --filter @platform/db db:push
@@ -55,9 +73,20 @@ pnpm --filter @platform/db db:seed
 ```
 
 ### 3. Local Development Start
-Launch all portal servers (web at 3000, admin at 3001, extension bundler) concurrently:
+Launch the web app (http://localhost:3000) and the extension bundler concurrently.
+Users land on `/dashboard`; ADMIN and SUPERADMIN accounts land on the separate admin console at `/admin`:
 ```bash
 pnpm dev
+```
+
+### Admin console
+`/admin` is only for `ADMIN` and `SUPERADMIN` accounts (everyone else is sent to `/dashboard`, and admins never see the user dashboard). It has an overview (KPIs with sparklines, sign-up/sign-in activity for 7/30/90 days, role and plan breakdown), user management (status tabs, search and filters, row actions, CSV export, create, change role/plan, verify email, suspend/reactivate, sign out everywhere, send reset link, delete), audit logs with readable events and CSV export, active sessions / API keys / OAuth apps with revoke, announcements, system health, and an account page. Press `⌘K` (or `Ctrl K`, or `/`) anywhere in the console to jump to a page or a user.
+
+Permissions: nobody can act on their own account from the console; `ADMIN` manages users and moderators only; `SUPERADMIN` manages everyone; the last active super admin cannot be demoted, suspended or deleted. Every action is written to the audit log.
+
+Promote an existing account from the command line:
+```bash
+node packages/db/scripts/set-role.mjs --email someone@example.com --role SUPERADMIN
 ```
 
 ### 4. Compilation Build Check

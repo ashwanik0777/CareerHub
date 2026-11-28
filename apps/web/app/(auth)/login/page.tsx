@@ -3,10 +3,11 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Briefcase, ArrowRight, Loader2 } from 'lucide-react';
-import { Button, Input, Label, Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter, Alert, AlertTitle, AlertDescription } from '@platform/ui';
+import { ArrowRight, Loader2, Lock, Mail } from 'lucide-react';
 import { loginSchema } from '@platform/validation';
-import { BRANDING } from '@platform/utils';
+import { AuthError, AuthHeader, AuthInput } from '@/components/auth/auth-header';
+import { PasswordInput } from '@/components/password-input';
+import { authButtonClass, authLabelClass, authLinkClass } from '@/components/auth/styles';
 
 export default function LoginPage() {
   const [email, setEmail] = React.useState('');
@@ -18,119 +19,99 @@ export default function LoginPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    setLoading(true);
 
     const validation = loginSchema.safeParse({ email, password });
     if (!validation.success) {
       const fieldErrors = validation.error.flatten().fieldErrors;
-      const errorMsg = Object.values(fieldErrors).flat().join(', ');
-      setError(errorMsg || 'Invalid inputs');
-      setLoading(false);
+      setError(Object.values(fieldErrors).flat().join(', ') || 'Invalid inputs');
       return;
     }
 
+    setLoading(true);
     try {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify(validation.data),
       });
+      const data = await res.json().catch(() => ({}));
 
-      const data = await res.json();
-
+      if (res.status === 429) {
+        setError('Too many sign-in attempts. Please wait a minute and try again.');
+        setLoading(false);
+        return;
+      }
       if (!res.ok) {
-        setError(data.error || 'Login failed');
+        setError(data.error || 'Sign in failed');
         setLoading(false);
         return;
       }
 
-      // Cookies are automatically set by the API. Redirect to dashboard.
-      router.push('/dashboard');
+      // Admins and users have separate consoles; the API says which one.
+      const target = data.redirectTo === '/admin' ? '/admin' : '/dashboard';
+      router.push(target);
       router.refresh();
-    } catch (err) {
+    } catch {
       setError('An unexpected error occurred. Please try again.');
       setLoading(false);
     }
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 px-6 py-12 dark:bg-zinc-950">
-      <div className="w-full max-w-md space-y-6">
-        <div className="flex flex-col items-center text-center">
-          <Link href="/" className="flex items-center gap-2 font-semibold text-zinc-900 dark:text-white mb-2">
-            <Briefcase className="h-6 w-6 text-zinc-900 dark:text-zinc-50" />
-            <span className="text-xl">{BRANDING.name}</span>
-          </Link>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400">
-            Sign in to access your professional profile identity
-          </p>
+    <>
+      <AuthHeader title="Welcome back" />
+
+      <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+        {error && <AuthError>{error}</AuthError>}
+
+        <div className="space-y-2">
+          <label htmlFor="email" className={authLabelClass}>Email address</label>
+          <AuthInput
+            id="email"
+            type="email"
+            icon={<Mail />}
+            autoComplete="email"
+            autoFocus
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="name@company.com"
+            disabled={loading}
+            required
+          />
         </div>
 
-        <Card className="border border-zinc-200 dark:border-zinc-800">
-          <CardHeader>
-            <CardTitle>Sign in</CardTitle>
-            <CardDescription>Enter your email and password to sign in</CardDescription>
-          </CardHeader>
-          <form onSubmit={handleSubmit}>
-            <CardContent className="space-y-4">
-              {error && (
-                <Alert variant="destructive">
-                  <AlertTitle>Authentication Error</AlertTitle>
-                  <AlertDescription>{error}</AlertDescription>
-                </Alert>
-              )}
+        <div className="space-y-2">
+          <div className="flex items-center justify-between">
+            <label htmlFor="password" className={authLabelClass}>Password</label>
+            <Link href="/forgot-password" className="text-sm font-medium text-indigo-600 hover:text-indigo-500 dark:text-indigo-400">
+              Forgot password?
+            </Link>
+          </div>
+          <PasswordInput
+            id="password"
+            leadingIcon={<Lock />}
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="Enter your password"
+            disabled={loading}
+            required
+          />
+        </div>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="email">Email Address</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@company.com"
-                  required
-                  disabled={loading}
-                />
-              </div>
+        <button type="submit" className={authButtonClass} disabled={loading}>
+          {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+          <span>{loading ? 'Signing in…' : 'Sign in'}</span>
+          {!loading && <ArrowRight className="h-4 w-4" />}
+        </button>
+      </form>
 
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <Label htmlFor="password">Password</Label>
-                  <a href="#" className="text-xs text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50">
-                    Forgot password?
-                  </a>
-                </div>
-                <Input
-                  id="password"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  required
-                  disabled={loading}
-                />
-              </div>
-            </CardContent>
-
-            <CardFooter className="flex flex-col gap-4">
-              <Button type="submit" className="w-full" disabled={loading}>
-                {loading ? (
-                  <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                ) : null}
-                <span>Sign In</span>
-                {!loading && <ArrowRight className="h-4 w-4 ml-1" />}
-              </Button>
-
-              <p className="text-xs text-zinc-500 dark:text-zinc-400 text-center w-full mt-2">
-                Don't have an account?{' '}
-                <Link href="/register" className="text-zinc-900 dark:text-zinc-200 font-semibold hover:underline">
-                  Sign up
-                </Link>
-              </p>
-            </CardFooter>
-          </form>
-        </Card>
-      </div>
-    </div>
+      <p className="mt-8 text-center text-sm text-zinc-500 dark:text-zinc-400">
+        New here?{' '}
+        <Link href="/register" className={authLinkClass}>
+          Create an account
+        </Link>
+      </p>
+    </>
   );
 }

@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { 
-  Button, Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter,
+  Button, Card, CardHeader, CardTitle, CardContent, CardFooter,
   Input, Label, Select, Alert, AlertTitle, AlertDescription, Spinner
 } from '@platform/ui';
 import { Check, AlertCircle, ShieldAlert } from 'lucide-react';
@@ -165,31 +165,7 @@ export default function SettingsPage() {
 
   return (
     <div className="space-y-6 max-w-6xl">
-      {/* Sticky Header */}
-     <div className="sticky top-4 z-10 mb-6">
-  <div className="relative overflow-hidden rounded-2xl border border-zinc-200/70 dark:border-zinc-800/70 bg-white/80 dark:bg-zinc-900/80 backdrop-blur-xl shadow-sm px-6 md:px-8 py-6">
-
-    {/* Soft Background Accent */}
-    <div className="absolute -top-10 -right-10 h-40 w-40 rounded-full bg-blue-500/5 blur-2xl" />
-    <div className="absolute top-0 right-0 h-28 w-28 rounded-bl-[90px] bg-blue-100/50 dark:bg-blue-400/5" />
-
-    <div className="relative">
-      <span className="inline-flex items-center rounded-full border border-zinc-200 dark:border-zinc-700 bg-zinc-100/70 dark:bg-zinc-800/70 px-3 py-1 text-xs font-medium text-zinc-600 dark:text-zinc-300">
-        Preferences
-      </span>
-
-      <h1 className="mt-4 text-2xl md:text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">
-        Settings
-      </h1>
-
-      <p className="mt-2 max-w-xl text-sm md:text-base text-zinc-500 dark:text-zinc-400">
-        Manage your account, security, and preferences.
-      </p>
-    </div>
-
-  </div>
-</div>
-
+      <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-white">Settings</h1>
       <div className="space-y-6 pt-2 px-1">
 
       {success && (
@@ -213,7 +189,6 @@ export default function SettingsPage() {
         <Card>
           <CardHeader>
             <CardTitle>Account Preferences</CardTitle>
-            <CardDescription>Configure notifications and profile visibility settings.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-1.5">
@@ -264,7 +239,6 @@ export default function SettingsPage() {
         <Card>
           <CardHeader>
             <CardTitle>Security Credentials</CardTitle>
-            <CardDescription>Update your login credentials.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-1.5">
@@ -319,7 +293,6 @@ export default function SettingsPage() {
             <ShieldAlert className="h-5 w-5" />
             <span>Danger Zone</span>
           </CardTitle>
-          <CardDescription>Irreversible account management actions.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4 text-xs">
           <p className="text-zinc-600 dark:text-zinc-400">

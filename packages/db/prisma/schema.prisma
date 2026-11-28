@@ -4,7 +4,7 @@ datasource db {
 }
 
 generator client {
-  provider = "prisma-client-js"
+  provider      = "prisma-client-js"
   // native: local dev; the rest: Docker runners (arm64 + x64, Debian OpenSSL 3)
   binaryTargets = ["native", "linux-arm64-openssl-3.0.x", "debian-openssl-3.0.x"]
 }
@@ -52,16 +52,21 @@ enum SubscriptionTier {
 }
 
 model User {
-  id              String           @id @default(uuid())
-  email           String           @unique
+  id              String               @id @default(uuid())
+  email           String               @unique
   passwordHash    String
   name            String
-  role            Role             @default(USER)
+  role            Role                 @default(USER)
   avatarUrl       String?
-  isEmailVerified Boolean          @default(false)
-  createdAt       DateTime         @default(now())
-  updatedAt       DateTime         @updatedAt
+  isEmailVerified Boolean              @default(false)
+  /// Set by an admin. A suspended user cannot sign in, and API keys stop working.
+  suspendedAt     DateTime?
+  suspendedReason String?
+  lastLoginAt     DateTime?
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
   sessions        Session[]
+  passwordResets  PasswordResetToken[]
   apiKeys         ApiKey[]
   auditLogs       AuditLog[]
   profile         Profile?
@@ -72,6 +77,9 @@ model User {
   oauthClients    OauthClient[]
   oauthConsents   OauthConsent[]
   profileVariants ProfileVariant[]
+
+  @@index([createdAt])
+  @@index([role])
 }
 
 model Profile {
@@ -250,21 +258,35 @@ model Session {
   @@index([expiresAt])
 }
 
+/// Single-use password reset token. Only the SHA-256 hash is stored, so a
+/// database leak cannot be turned into account takeover.
+model PasswordResetToken {
+  id        String    @id @default(uuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
 model ApiKey {
-  id         String    @id @default(uuid())
-  userId     String
-  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id            String    @id @default(uuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   /// SHA-256 hex digest of the key. The plaintext is shown once at creation and never stored.
-  keyHash    String    @unique
+  keyHash       String    @unique
   /// First characters of the key (e.g. "chk_a1b2") so users can recognise which key is which.
-  keyPrefix  String
-  name       String
-  scopes     String[]  @default(["profile:read"])
+  keyPrefix     String
+  name          String
+  scopes        String[]  @default(["profile:read"])
   /// Set when the key was minted by the OAuth token endpoint.
   oauthClientId String?
-  expiresAt  DateTime?
-  lastUsedAt DateTime?
-  createdAt  DateTime  @default(now())
+  expiresAt     DateTime?
+  lastUsedAt    DateTime?
+  createdAt     DateTime  @default(now())
 
   @@index([userId])
   @@index([oauthClientId])
@@ -275,6 +297,8 @@ model AuditLog {
   userId    String?
   user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
   action    String
+  /// For admin actions: the user the action was performed on.
+  targetId  String?
   ipAddress String?
   userAgent String?
   details   String?
@@ -282,6 +306,8 @@ model AuditLog {
 
   @@index([userId])
   @@index([createdAt])
+  @@index([action, createdAt])
+  @@index([targetId])
 }
 
 model Resume {
@@ -419,22 +445,22 @@ model FormDatasetEntry {
 }
 
 model AutofillSession {
-  id              String   @id @default(uuid())
-  userId          String?
-  platform        String
-  pageUrl         String
-  totalFields     Int      @default(0)
-  detectedFields  Int      @default(0)
-  filledFields    Int      @default(0)
-  skippedFields   Int      @default(0)
-  userCorrections Int      @default(0)
-  highConfidence  Int      @default(0)
-  mediumConfidence Int     @default(0)
-  lowConfidence   Int      @default(0)
-  avgConfidence   Float    @default(0)
-  executionTimeMs Int      @default(0)
-  mappingDetails  Json?
-  createdAt       DateTime @default(now())
+  id               String   @id @default(uuid())
+  userId           String?
+  platform         String
+  pageUrl          String
+  totalFields      Int      @default(0)
+  detectedFields   Int      @default(0)
+  filledFields     Int      @default(0)
+  skippedFields    Int      @default(0)
+  userCorrections  Int      @default(0)
+  highConfidence   Int      @default(0)
+  mediumConfidence Int      @default(0)
+  lowConfidence    Int      @default(0)
+  avgConfidence    Float    @default(0)
+  executionTimeMs  Int      @default(0)
+  mappingDetails   Json?
+  createdAt        DateTime @default(now())
 
   @@index([userId])
   @@index([platform])
@@ -442,35 +468,35 @@ model AutofillSession {
 }
 
 model ExperimentRun {
-  id              String   @id @default(uuid())
-  name            String
-  description     String?
-  strategy        String
-  datasetSize     Int      @default(0)
-  accuracy        Float    @default(0)
-  precision       Float    @default(0)
-  recall          Float    @default(0)
-  f1Score         Float    @default(0)
-  avgInferenceMs  Float    @default(0)
-  configuration   Json?
-  results         Json?
-  createdAt       DateTime @default(now())
+  id             String   @id @default(uuid())
+  name           String
+  description    String?
+  strategy       String
+  datasetSize    Int      @default(0)
+  accuracy       Float    @default(0)
+  precision      Float    @default(0)
+  recall         Float    @default(0)
+  f1Score        Float    @default(0)
+  avgInferenceMs Float    @default(0)
+  configuration  Json?
+  results        Json?
+  createdAt      DateTime @default(now())
 
   @@index([strategy])
   @@index([createdAt])
 }
 
 model ProfileVariant {
-  id            String   @id @default(uuid())
-  userId        String
-  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  name          String
-  targetRole    String
-  scenario      String   @default("general")
-  structure     Json
-  isActive      Boolean  @default(true)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name       String
+  targetRole String
+  scenario   String   @default("general")
+  structure  Json
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 
   @@index([userId])
   @@index([scenario])

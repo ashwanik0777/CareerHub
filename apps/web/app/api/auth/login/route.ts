@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import { prisma } from '@platform/db';
 import { loginSchema } from '@platform/validation';
 import { createSession, getRequestMeta, purgeExpiredSessions } from '@/lib/auth-server';
+import { isAdminRole } from '@/lib/auth';
 
 // Hash of a throwaway password: compared against when the email is unknown so
 // that "no such user" and "wrong password" take the same time (no user enumeration by timing).
@@ -31,16 +32,31 @@ export async function POST(request: Request) {
 
     const { userAgent, ipAddress } = getRequestMeta(request);
 
+    // Checked only after the password matched, so this reveals nothing to
+    // someone who does not already know the credentials.
+    if (user.suspendedAt) {
+      await prisma.auditLog.create({
+        data: { userId: user.id, action: 'LOGIN_BLOCKED_SUSPENDED', ipAddress, userAgent },
+      });
+      return NextResponse.json(
+        { error: 'This account has been suspended. Contact support if you think this is a mistake.' },
+        { status: 403 }
+      );
+    }
+
     const [token] = await Promise.all([
       createSession(user.id, user.email, user.name, userAgent, ipAddress),
       purgeExpiredSessions(user.id),
+      prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } }),
       prisma.auditLog.create({
         data: { userId: user.id, action: 'USER_LOGGED_IN', ipAddress, userAgent },
       }),
     ]);
 
     return NextResponse.json({
-      user: { id: user.id, email: user.email, name: user.name },
+      user: { id: user.id, email: user.email, name: user.name, role: user.role },
+      // Where the web app should go next: staff and users have separate consoles.
+      redirectTo: isAdminRole(user.role) ? '/admin' : '/dashboard',
       token, // Also returned for non-browser clients (the extension stores it)
     });
   } catch (error) {

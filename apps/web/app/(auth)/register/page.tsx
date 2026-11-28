@@ -3,10 +3,11 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Briefcase, ArrowRight, Loader2 } from 'lucide-react';
-import { Button, Input, Label, Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter, Alert, AlertTitle, AlertDescription } from '@platform/ui';
+import { ArrowRight, Loader2, Lock, Mail, UserRound } from 'lucide-react';
 import { registerSchema } from '@platform/validation';
-import { BRANDING } from '@platform/utils';
+import { AuthError, AuthHeader, AuthInput } from '@/components/auth/auth-header';
+import { PasswordInput } from '@/components/password-input';
+import { authButtonClass, authLabelClass, authLinkClass } from '@/components/auth/styles';
 
 export default function RegisterPage() {
   const [name, setName] = React.useState('');
@@ -19,126 +20,109 @@ export default function RegisterPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    setLoading(true);
 
     const validation = registerSchema.safeParse({ name, email, password });
     if (!validation.success) {
       const fieldErrors = validation.error.flatten().fieldErrors;
-      const errorMsg = Object.values(fieldErrors).flat().join(', ');
-      setError(errorMsg || 'Invalid inputs');
-      setLoading(false);
+      setError(Object.values(fieldErrors).flat().join(', ') || 'Invalid inputs');
       return;
     }
 
+    setLoading(true);
     try {
       const res = await fetch('/api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, password }),
+        body: JSON.stringify(validation.data),
       });
+      const data = await res.json().catch(() => ({}));
 
-      const data = await res.json();
-
+      if (res.status === 429) {
+        setError('Too many attempts. Please wait a minute and try again.');
+        setLoading(false);
+        return;
+      }
       if (!res.ok) {
-        setError(data.error || 'Registration failed');
+        const details = data.details ? Object.values(data.details as Record<string, string[]>).flat().join(', ') : '';
+        setError(details || data.error || 'Registration failed');
         setLoading(false);
         return;
       }
 
-      router.push('/profile');
+      router.push('/dashboard/profile');
       router.refresh();
-    } catch (err) {
+    } catch {
       setError('An unexpected error occurred. Please try again.');
       setLoading(false);
     }
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 px-6 py-12 dark:bg-zinc-950">
-      <div className="w-full max-w-md space-y-6">
-        <div className="flex flex-col items-center text-center">
-          <Link href="/" className="flex items-center gap-2 font-semibold text-zinc-900 dark:text-white mb-2">
-            <Briefcase className="h-6 w-6 text-zinc-900 dark:text-zinc-50" />
-            <span className="text-xl">{BRANDING.name}</span>
-          </Link>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400">
-            Create an account to build your reusable identity profile
-          </p>
+    <>
+      <AuthHeader title="Create your account" />
+
+      <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+        {error && <AuthError>{error}</AuthError>}
+
+        <div className="space-y-2">
+          <label htmlFor="name" className={authLabelClass}>Full name</label>
+          <AuthInput
+            id="name"
+            type="text"
+            icon={<UserRound />}
+            autoComplete="name"
+            autoFocus
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Jane Doe"
+            disabled={loading}
+            required
+          />
         </div>
 
-        <Card className="border border-zinc-200 dark:border-zinc-800">
-          <CardHeader>
-            <CardTitle>Sign up</CardTitle>
-            <CardDescription>Enter details below to register a profile</CardDescription>
-          </CardHeader>
-          <form onSubmit={handleSubmit}>
-            <CardContent className="space-y-4">
-              {error && (
-                <Alert variant="destructive">
-                  <AlertTitle>Registration Error</AlertTitle>
-                  <AlertDescription>{error}</AlertDescription>
-                </Alert>
-              )}
+        <div className="space-y-2">
+          <label htmlFor="email" className={authLabelClass}>Email address</label>
+          <AuthInput
+            id="email"
+            type="email"
+            icon={<Mail />}
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="name@company.com"
+            disabled={loading}
+            required
+          />
+        </div>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="name">Full Name</Label>
-                <Input
-                  id="name"
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="John Doe"
-                  required
-                  disabled={loading}
-                />
-              </div>
+        <div className="space-y-2">
+          <label htmlFor="password" className={authLabelClass}>Password</label>
+          <PasswordInput
+            id="password"
+            leadingIcon={<Lock />}
+            autoComplete="new-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="At least 8 characters"
+            disabled={loading}
+            showStrength
+            required
+          />
+        </div>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="email">Email Address</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="john.doe@example.com"
-                  required
-                  disabled={loading}
-                />
-              </div>
+        <button type="submit" className={authButtonClass} disabled={loading}>
+          {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+          <span>{loading ? 'Creating account…' : 'Create account'}</span>
+          {!loading && <ArrowRight className="h-4 w-4" />}
+        </button>
+      </form>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="password">Password</Label>
-                <Input
-                  id="password"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  required
-                  disabled={loading}
-                />
-              </div>
-            </CardContent>
-
-            <CardFooter className="flex flex-col gap-4">
-              <Button type="submit" className="w-full" disabled={loading}>
-                {loading ? (
-                  <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                ) : null}
-                <span>Create Account</span>
-                {!loading && <ArrowRight className="h-4 w-4 ml-1" />}
-              </Button>
-
-              <p className="text-xs text-zinc-500 dark:text-zinc-400 text-center w-full mt-2">
-                Already have an account?{' '}
-                <Link href="/login" className="text-zinc-900 dark:text-zinc-200 font-semibold hover:underline">
-                  Sign in
-                </Link>
-              </p>
-            </CardFooter>
-          </form>
-        </Card>
-      </div>
-    </div>
+      <p className="mt-8 text-center text-sm text-zinc-500 dark:text-zinc-400">
+        Already have an account?{' '}
+        <Link href="/login" className={authLinkClass}>
+          Sign in
+        </Link>
+      </p>
+    </>
   );
 }

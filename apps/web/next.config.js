@@ -1,3 +1,6 @@
+// Single env file for the whole monorepo: <repo root>/.env
+require('../../packages/config/load-env.cjs');
+
 const path = require('path');
 
 /** @type {import('next').NextConfig} */
@@ -8,10 +11,16 @@ const nextConfig = {
     '@platform/validation',
     '@platform/types',
     '@platform/utils',
-    '@platform/api-client',
     '@platform/ai-model',
     '@platform/semantic-engine',
   ],
+  // The admin console moved out of the user dashboard.
+  async redirects() {
+    return [
+      { source: '/dashboard/admin', destination: '/admin', permanent: false },
+      { source: '/dashboard/admin/:path*', destination: '/admin', permanent: false },
+    ];
+  },
   // Standalone output is only wanted inside Docker builds; `next start` is used locally.
   output: process.env.BUILD_STANDALONE === 'true' ? 'standalone' : undefined,
   outputFileTracingRoot: path.join(__dirname, '../../'),

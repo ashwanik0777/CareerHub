@@ -25,7 +25,6 @@ WORKDIR /app
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json ./
 COPY apps/web/package.json apps/web/
-COPY apps/admin/package.json apps/admin/
 COPY apps/extension/package.json apps/extension/
 COPY packages/ai-model/package.json packages/ai-model/
 COPY packages/api-client/package.json packages/api-client/
@@ -52,7 +51,8 @@ COPY packages ./packages
 # dockerignored, so it must be compiled inside the container).
 RUN pnpm --filter @platform/semantic-engine build
 
-# APP selects which Next.js app to build: "web" (default) or "admin".
+# APP selects which Next.js app under apps/ to build. "web" is the only one
+# (the admin panel is part of it at /dashboard/admin).
 ARG APP=web
 ENV BUILD_STANDALONE=true
 RUN --mount=type=cache,id=next-cache-${APP},target=/app/apps/${APP}/.next/cache \
@@ -80,8 +80,8 @@ COPY --from=builder --chown=nextjs:nodejs /app/apps/${APP}/.next/static ./apps/$
 USER nextjs
 EXPOSE 3000
 
-# HEALTHCHECK_PATH: '/api/ai/health' for web, '/' for admin (no API routes there).
-ENV HEALTHCHECK_PATH=/
+# Liveness probe for the web app; override HEALTHCHECK_PATH if needed.
+ENV HEALTHCHECK_PATH=/api/ai/health
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||3000)+(process.env.HEALTHCHECK_PATH||'/')).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 

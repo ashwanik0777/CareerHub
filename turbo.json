@@ -40,7 +40,10 @@
         "JWT_SECRET",
         "DATABASE_URL",
         "AI_MODEL_DIR",
-        "PORT"
+        "PORT",
+        "APP_URL",
+        "SMTP_*",
+        "MAIL_FROM"
       ]
     },
     "lint": {

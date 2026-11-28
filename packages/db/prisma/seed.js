@@ -1,7 +1,10 @@
+require('../../config/load-env.cjs');
 const { PrismaClient } = require('@prisma/client');
 const prisma = new PrismaClient();
 
 const PASSWORD_HASH = '$2a$10$4V0XjGDjt2.967Dh2dl8e.wvFbwTDS5Vtjd1Ob2fSy6FeAFVwThi6'; // Hashed 'password123'
+// Same admin password as apps/web/seed-admin.mjs, so both scripts agree.
+const ADMIN_PASSWORD_HASH = '$2a$10$eF11xdZqXAfR1uqW.kVMvOc4czWAkFsUwqNGFKUqc0aDeIqfQ6Xou'; // Hashed 'admin123'
 
 async function main() {
   console.log('Starting seeding database...');
@@ -116,9 +119,10 @@ async function main() {
   const admin = await prisma.user.create({
     data: {
       email: 'admin@platform.com',
-      passwordHash: PASSWORD_HASH,
+      passwordHash: ADMIN_PASSWORD_HASH,
       name: 'Admin Manager',
-      role: 'ADMIN',
+      // Super admin: can manage every account, including other admins.
+      role: 'SUPERADMIN',
       isEmailVerified: true,
       profile: {
         create: {
@@ -137,7 +141,7 @@ async function main() {
     },
   });
 
-  console.log(`Admin User seeded: ${admin.email} (Password: password123)`);
+  console.log(`Admin User seeded: ${admin.email} (Password: admin123)`);
   console.log('Database seeding completed successfully!');
 }
 

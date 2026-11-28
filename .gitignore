@@ -2,10 +2,10 @@
 node_modules/
 .pnpm-store/
 
-# Environment files — never commit real credentials (see .env.example)
+# Environment: ONE file at the repo root (.env), never committed.
+# Required variables are documented in README.md.
 .env
 .env.*
-!.env.example
 
 # Next.js / build output
 .next/
@@ -34,3 +34,5 @@ apps/extension/src/**/*.js
 apps/extension/src/**/*.js.map
 apps/extension/src/**/*.d.ts
 apps/extension/src/**/*.d.ts.map
+
+dataCollector

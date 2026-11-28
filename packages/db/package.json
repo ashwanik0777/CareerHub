@@ -6,9 +6,9 @@
   "types": "./src/index.ts",
   "scripts": {
     "build": "tsc",
-    "db:generate": "prisma generate",
-    "db:push": "prisma db push",
-    "db:seed": "prisma db seed",
+    "db:generate": "node scripts/with-env.mjs prisma generate",
+    "db:push": "node scripts/with-env.mjs prisma db push",
+    "db:seed": "node scripts/with-env.mjs prisma db seed",
     "create:api-key": "node scripts/create-api-key.mjs"
   },
   "dependencies": {

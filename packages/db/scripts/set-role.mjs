@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 /**
- * Sets a user's role (e.g. promote to ADMIN so /dashboard/admin is accessible).
+ * Sets a user's role (e.g. promote to ADMIN/SUPERADMIN so the /admin console is accessible).
  *
  * Usage:
  *   node packages/db/scripts/set-role.mjs --email user@platform.com --role ADMIN
  */
+import '../../config/load-env.cjs';
 import { PrismaClient } from '@prisma/client';
 
 function arg(flag, fallback = null) {
@@ -14,10 +15,10 @@ function arg(flag, fallback = null) {
 
 const email = arg('--email');
 const role = (arg('--role', 'ADMIN') || 'ADMIN').toUpperCase();
-const VALID_ROLES = ['USER', 'ADMIN', 'SUPERADMIN'];
+const VALID_ROLES = ['USER', 'MODERATOR', 'ADMIN', 'SUPERADMIN'];
 
 if (!email || !VALID_ROLES.includes(role)) {
-  console.error('Usage: set-role.mjs --email <user email> --role USER|ADMIN|SUPERADMIN');
+  console.error('Usage: set-role.mjs --email <user email> --role USER|MODERATOR|ADMIN|SUPERADMIN');
   process.exit(1);
 }
 

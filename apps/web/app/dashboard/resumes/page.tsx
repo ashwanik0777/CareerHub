@@ -177,45 +177,13 @@ export default function ResumesPage() {
 
   return (
     <div className="space-y-6 max-w-6xl">
-      {/* Sticky Header */}
-      <div className="sticky top-4 z-10 mb-6">
-  <div className="relative overflow-hidden rounded-2xl border border-zinc-200/70 dark:border-zinc-800/70 bg-white/85 dark:bg-zinc-900/85 backdrop-blur-xl shadow-xl shadow-zinc-900/5 dark:shadow-black/20 px-6 md:px-8 py-6">
-
-    {/* Background Decoration */}
-    <div className="absolute -top-20 -right-16 h-64 w-64 rounded-full bg-gradient-to-br from-violet-500/15 via-indigo-500/10 to-sky-500/10 blur-3xl" />
-    <div className="absolute top-0 right-0 h-40 w-40 rounded-bl-[120px] bg-gradient-to-bl from-violet-100/80 via-blue-100/50 to-transparent dark:from-violet-500/10 dark:via-blue-500/10 dark:to-transparent" />
-
-    <div className="relative flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-
-      {/* Left */}
-      <div className="max-w-2xl">
-        <span className="inline-flex items-center gap-2 rounded-full border border-violet-200/60 dark:border-violet-500/20 bg-violet-50 dark:bg-violet-500/10 px-3 py-1 text-xs font-semibold text-violet-600 dark:text-violet-400">
-          <span className="h-2 w-2 rounded-full bg-violet-500 animate-pulse" />
-          Resume Manager
-        </span>
-
-        <h1 className="mt-4 text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">
-          Resumes
-        </h1>
-
-        <p className="mt-2 text-sm md:text-base text-zinc-600 dark:text-zinc-400">
-          Create and manage resumes for different job roles.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-white">Resumes</h1>
+        <Button onClick={openAddModal} className="h-9 gap-2 rounded-lg bg-indigo-600 px-3.5 text-white shadow-sm hover:bg-indigo-500 dark:bg-indigo-500 dark:text-white dark:hover:bg-indigo-400">
+          <Plus className="h-4 w-4" />
+          <span>New resume</span>
+        </Button>
       </div>
-
-      {/* Right */}
-      <Button
-        onClick={openAddModal}
-        className="rounded-xl px-5 h-11 gap-2 bg-gradient-to-r from-violet-600 via-indigo-600 to-blue-600 hover:from-violet-700 hover:via-indigo-700 hover:to-blue-700 shadow-lg shadow-violet-500/20 transition-all duration-300 hover:scale-[1.02]"
-      >
-        <Plus className="h-4 w-4" />
-        <span>New Resume</span>
-      </Button>
-
-    </div>
-  </div>
-</div>
-
       <div className="space-y-6 pt-2 px-1">
 
       {success && (

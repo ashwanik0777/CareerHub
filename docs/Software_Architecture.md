@@ -1,14 +1,13 @@
 # Software Architecture Document
 
 ## 1. System Topology
-The platform uses a monorepo topology powered by Turborepo and pnpm workspaces. The architecture isolates the presentation layer (Next.js web and admin applications, Chrome Extension MV3) from shared packages containing databases, Zod validation logic, type definitions, and core utility classes.
+The platform uses a monorepo topology powered by Turborepo and pnpm workspaces. The architecture isolates the presentation layer (the Next.js web application, which also hosts the role-gated admin panel at `/dashboard/admin`, and the Chrome Extension MV3) from shared packages containing databases, Zod validation logic, type definitions, and core utility classes.
 
 ```
-                  +-------------------+-------------------+
-                  |     apps/web      |    apps/admin     |
-                  | (Next.js Portal)  |  (Next.js Admin)  |
-                  +---------+---------+---------+---------+
-                            |                   |
+                            +-------------------+
+                            |     apps/web      |
+                            | (Next.js Portal + |
+                            |   Admin panel)    |
                             +---------+---------+
                                       |
                                       v
@@ -53,13 +52,14 @@ Ontology engineering, semantic field understanding engine, recruitment form data
 ### Updated System Topology
 
 ```
-                  +-------------------+-------------------+
-                  |     apps/web      |    apps/admin     |
-                  | (Next.js Portal)  |  (Next.js Admin)  |
-                  | + Intelligence    | + Experiment APIs |
-                  | + Telemetry APIs  | + Dataset APIs    |
-                  +---------+---------+---------+---------+
-                            |                   |
+                            +-------------------+
+                            |     apps/web      |
+                            | (Next.js Portal)  |
+                            | + Intelligence    |
+                            | + Telemetry APIs  |
+                            | + Experiment APIs |
+                            | + Dataset APIs    |
+                            | + Admin panel     |
                             +---------+---------+
                                       |
                                       v

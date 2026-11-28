@@ -467,41 +467,7 @@ export default function ProfilePage() {
 
   return (
     <div className="space-y-6 max-w-6xl">
-      {/* Sticky Header */}
-     <div className="sticky top-4 z-10 mb-6">
-  <div className="relative overflow-hidden rounded-2xl border border-zinc-200/70 dark:border-zinc-800/70 bg-white/85 dark:bg-zinc-900/85 backdrop-blur-xl shadow-xl shadow-zinc-900/5 dark:shadow-black/20 px-6 md:px-8 py-7">
-
-    {/* Soft Gradient Decoration */}
-    <div className="absolute -top-20 -right-16 h-64 w-64 rounded-full bg-gradient-to-br from-blue-500/15 via-violet-500/10 to-cyan-400/10 blur-3xl" />
-    <div className="absolute top-0 right-0 h-40 w-40 rounded-bl-[120px] bg-gradient-to-bl from-blue-100/80 via-indigo-100/50 to-transparent dark:from-blue-500/10 dark:via-violet-500/10 dark:to-transparent" />
-
-    {/* Content */}
-    <div className="relative flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-
-      <div className="max-w-2xl">
-        <span className="inline-flex items-center gap-2 rounded-full border border-blue-200/60 dark:border-blue-500/20 bg-blue-50 dark:bg-blue-500/10 px-3 py-1 text-xs font-semibold text-blue-600 dark:text-blue-400">
-          <span className="h-2 w-2 rounded-full bg-blue-500 animate-pulse" />
-          Professional Profile
-        </span>
-
-        <h1 className="mt-4 text-3xl md:text-4xl font-bold tracking-tight text-zinc-900 dark:text-white">
-          My Profile
-        </h1>
-
-        <p className="mt-2 text-sm md:text-base text-zinc-600 dark:text-zinc-400 leading-relaxed">
-          Keep your profile up to date. Changes sync automatically across your extension.
-        </p>
-      </div>
-
-      {/* Optional Right Side */}
-      {/*
-      <Button className="rounded-xl shadow-md">
-        Edit Profile
-      </Button>
-      */}
-    </div>
-  </div>
-</div>
+      <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-white">My profile</h1>
       <div className="space-y-6 pt-2 px-1">
 
        <Tabs defaultValue="personal" value={activeTab} onValueChange={setActiveTab}>

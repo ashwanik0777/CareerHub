@@ -1,0 +1,11 @@
+{
+  "name": "careerhub-training-report",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build-pdf.mjs --figs && node build-docx.mjs"
+  },
+  "dependencies": {
+    "docx": "^9.6.1"
+  }
+}

@@ -35,7 +35,7 @@ export async function validateApiKey(
     const apiKey = await prisma.apiKey.findUnique({
       where: { keyHash: hashSecret(apiKeyStr) },
       include: {
-        user: { select: { name: true, email: true } },
+        user: { select: { name: true, email: true, suspendedAt: true } },
       },
     });
 
@@ -43,6 +43,13 @@ export async function validateApiKey(
       return {
         isValid: false,
         errorResponse: { error: 'Unauthorized: Invalid API key', status: 401 },
+      };
+    }
+
+    if (apiKey.user.suspendedAt) {
+      return {
+        isValid: false,
+        errorResponse: { error: 'Forbidden: account suspended', status: 403 },
       };
     }
 

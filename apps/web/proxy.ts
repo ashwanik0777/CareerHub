@@ -9,7 +9,7 @@ function getKey(): Uint8Array {
   if (cachedKey) return cachedKey;
   const secret = process.env.JWT_SECRET;
   if (!secret || secret.length < 32) {
-    throw new Error('JWT_SECRET environment variable is required (min 32 chars). Set it in .env (see .env.example).');
+    throw new Error('JWT_SECRET environment variable is required (min 32 chars). Set it in the repo-root .env (see README).');
   }
   cachedKey = new TextEncoder().encode(secret);
   return cachedKey;
@@ -154,6 +154,8 @@ export async function proxy(request: NextRequest) {
   const isCredentialRoute =
     pathname === '/api/auth/login' ||
     pathname === '/api/auth/register' ||
+    pathname === '/api/auth/forgot-password' ||
+    pathname === '/api/auth/reset-password' ||
     pathname === '/api/oauth/token' ||
     pathname === '/api/settings/change-password' ||
     pathname === '/api/settings/delete-account';
@@ -180,8 +182,9 @@ export async function proxy(request: NextRequest) {
 
   let response = NextResponse.next();
 
-  // Protect /dashboard and all sub-routes
-  if (pathname.startsWith('/dashboard')) {
+  // Protect the user dashboard and the admin console (role checks happen in
+  // their server layouts, which read the role from the database).
+  if (pathname.startsWith('/dashboard') || pathname === '/admin' || pathname.startsWith('/admin/')) {
     if (!token) {
       response = NextResponse.redirect(getRedirectUrl('/login', request));
     } else {
@@ -218,5 +221,13 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/dashboard/:path*', '/api/:path*', '/login', '/register'],
+  matcher: [
+    '/dashboard/:path*',
+    '/admin/:path*',
+    '/api/:path*',
+    '/login',
+    '/register',
+    '/forgot-password',
+    '/reset-password',
+  ],
 };

@@ -6,3 +6,4 @@ export * from './settings';
 export * from './ai';
 export * from './research';
 export * from './oauth';
+export * from './admin';

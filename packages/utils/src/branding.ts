@@ -8,7 +8,6 @@ export interface BrandingConfig {
   extensionName: string;
   extensionDescription: string;
   developerApiTitle: string;
-  adminTitle: string;
   metaTitleSuffix: string;
 }
 
@@ -22,6 +21,5 @@ export const BRANDING: BrandingConfig = {
   extensionName: 'CareerHub Browser Autofill',
   extensionDescription: 'Intelligently auto-fills job application forms using your centralized profile.',
   developerApiTitle: 'Developer Gateway',
-  adminTitle: 'Admin Console',
   metaTitleSuffix: ' | Centralized Professional Identity Platform',
 };

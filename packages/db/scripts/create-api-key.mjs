@@ -7,6 +7,7 @@
  *   node packages/db/scripts/create-api-key.mjs --email user@platform.com \
  *     --name "Extension AI key" --scopes ai:predict,profile:read [--expires-days 90]
  */
+import '../../config/load-env.cjs';
 import { createHash, randomBytes } from 'crypto';
 import { PrismaClient } from '@prisma/client';
 

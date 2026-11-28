@@ -1,3 +1,4 @@
+import '../../packages/config/load-env.cjs';
 import { PrismaClient } from '@platform/db';
 import bcrypt from 'bcryptjs';
 
@@ -6,9 +7,9 @@ const prisma = new PrismaClient();
 async function main() {
   const adminEmail = 'admin@platform.com';
   
-  // Check if admin already exists
-  const existingAdmin = await prisma.user.findFirst({
-    where: { role: 'ADMIN' },
+  // Check if the admin account already exists
+  const existingAdmin = await prisma.user.findUnique({
+    where: { email: adminEmail },
   });
 
   if (existingAdmin) {
@@ -20,7 +21,8 @@ async function main() {
     const passwordHash = await bcrypt.hash('admin123', 10);
     await prisma.user.update({
       where: { id: existingAdmin.id },
-      data: { passwordHash }
+      // Super admin: can manage every account, including other admins.
+      data: { passwordHash, role: 'SUPERADMIN', suspendedAt: null, suspendedReason: null }
     });
     console.log(`Admin password has been reset to: admin123`);
   } else {
@@ -31,7 +33,7 @@ async function main() {
         email: adminEmail,
         passwordHash,
         name: 'Admin User',
-        role: 'ADMIN',
+        role: 'SUPERADMIN',
         isEmailVerified: true
       }
     });

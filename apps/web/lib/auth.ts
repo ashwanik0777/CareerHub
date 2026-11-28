@@ -15,3 +15,8 @@ export function hasRequiredRole(userRole: Role, requiredRole: Role): boolean {
   const requiredScore = ROLE_HIERARCHY[requiredRole] || 0;
   return userScore >= requiredScore;
 }
+
+/** Staff roles that use the admin console instead of the user dashboard. */
+export function isAdminRole(role: Role | string | null | undefined): boolean {
+  return role === Role.ADMIN || role === Role.SUPERADMIN;
+}

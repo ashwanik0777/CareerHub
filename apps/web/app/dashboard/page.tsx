@@ -2,7 +2,7 @@ import * as React from 'react';
 import { prisma } from '@platform/db';
 import { getSession } from '@/lib/auth-server';
 import { calculateProfileCompletion } from '@/lib/profile-completion';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, Button, Badge } from '@platform/ui';
+import { Card, CardHeader, CardTitle, CardContent, Button, Badge } from '@platform/ui';
 import { 
   Plus, FileText, AlertTriangle, ArrowRight, CheckCircle2, 
   Briefcase, Code, CheckCircle, ShieldCheck, Activity 
@@ -47,51 +47,18 @@ export default async function DashboardPage() {
   // Calculate counts
   const experienceCount = profile?.experiences.length || 0;
   const projectCount = profile?.projects.length || 0;
-  const skillCount = profile?.skills.length || 0;
 
   return (
     <div className="space-y-6 max-w-6xl">
-      {/* Sticky Header */}
-     <div className="sticky top-4 z-10 mb-6">
-  <div className="relative overflow-hidden rounded-2xl border border-zinc-200/70 dark:border-zinc-800/70 bg-white/80 dark:bg-zinc-900/80 backdrop-blur-xl shadow-sm px-6 md:px-8 py-6">
-
-    {/* Soft Background Accent */}
-    <div className="absolute -top-12 -right-12 h-48 w-48 rounded-full bg-sky-500/5 blur-3xl" />
-    <div className="absolute top-0 right-0 h-32 w-32 rounded-bl-[100px] bg-sky-100/60 dark:bg-sky-500/5" />
-
-    <div className="relative flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-
-      {/* Left */}
-      <div className="max-w-2xl">
-        <span className="inline-flex items-center gap-2 rounded-full border border-zinc-200 dark:border-zinc-700 bg-zinc-100/70 dark:bg-zinc-800/70 px-3 py-1 text-xs font-medium text-zinc-600 dark:text-zinc-300">
-          Dashboard
-        </span>
-
-        <h1 className="mt-4 flex items-center gap-3 text-2xl md:text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">
-          Welcome back, {session.name}
-          <span className="relative flex h-3 w-3">
-            <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-50 animate-ping"></span>
-            <span className="relative inline-flex h-3 w-3 rounded-full bg-emerald-500"></span>
-          </span>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-white">
+          Welcome back, {session.name.split(' ')[0]}
         </h1>
-
-        <p className="mt-2 text-sm md:text-base text-zinc-500 dark:text-zinc-400">
-          Manage your profile, resumes, and extension sync in one place.
-        </p>
-      </div>
-
-      {/* Right */}
-      <div className="inline-flex items-center gap-2 rounded-xl border border-emerald-200/70 dark:border-emerald-900/40 bg-emerald-50/70 dark:bg-emerald-950/20 px-4 py-2 text-sm font-medium text-emerald-700 dark:text-emerald-400">
-        <span className="relative flex h-2.5 w-2.5">
-          <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60 animate-ping"></span>
-          <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
+        <span className="inline-flex items-center gap-2 rounded-lg bg-emerald-50 px-3 py-1.5 text-sm font-medium text-emerald-700 ring-1 ring-inset ring-emerald-600/15 dark:bg-emerald-500/10 dark:text-emerald-400 dark:ring-emerald-400/20">
+          <span className="h-2 w-2 rounded-full bg-emerald-500" />
+          Extension sync active
         </span>
-        Extension Sync Active
       </div>
-
-    </div>
-  </div>
-</div>
 
       <div className="space-y-6 pt-2">
 
@@ -157,7 +124,6 @@ export default async function DashboardPage() {
           <Card className="shadow-sm">
             <CardHeader className="pb-3">
               <CardTitle className="text-lg">Identity Progress Tracker</CardTitle>
-              <CardDescription>Keep your master profile detailed to improve autofill accuracy.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
               <div className="w-full bg-zinc-100 dark:bg-zinc-800 h-2.5 rounded-full overflow-hidden">
@@ -199,7 +165,6 @@ export default async function DashboardPage() {
           <Card className="shadow-sm">
             <CardHeader className="pb-3">
               <CardTitle className="text-lg">Identity Action Panel</CardTitle>
-              <CardDescription>Fast actions to configure nodes in your master identity file.</CardDescription>
             </CardHeader>
             <CardContent className="grid gap-3 sm:grid-cols-3">
               <a href="/dashboard/profile" className="block">
@@ -228,7 +193,6 @@ export default async function DashboardPage() {
             <Card className="shadow-sm">
               <CardHeader className="pb-3">
                 <CardTitle className="text-lg">Skill Matrix Catalog</CardTitle>
-                <CardDescription>Verified skills parsed by your companion browser extension ({skillCount} skills).</CardDescription>
               </CardHeader>
               <CardContent className="flex flex-wrap gap-2">
                 {profile.skills.map((skill: any, idx: number) => (
@@ -247,7 +211,6 @@ export default async function DashboardPage() {
           <Card className="shadow-sm">
             <CardHeader className="pb-3">
               <CardTitle className="text-lg">Alerts & System Info</CardTitle>
-              <CardDescription>Active notices from extension sync engines.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
               {notifications.length > 0 ? (
@@ -273,7 +236,6 @@ export default async function DashboardPage() {
           <Card className="shadow-sm">
             <CardHeader className="pb-3">
               <CardTitle className="text-lg">Security Audit Logs</CardTitle>
-              <CardDescription>Timeline of changes made to your data.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               {auditLogs.length > 0 ? (
